@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://anotou.app/sitemap.xml

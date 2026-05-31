@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anotou — Sistema de Pedidos para Bares e Restaurantes</title>
+<meta name="description" content="Digitalize os pedidos do seu bar, restaurante ou quiosque. Sem papel, sem esquecimento, sem perda de faturamento.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --verde: #0b3d2e; --verde-medio: #0b7a5e; --verde-claro: #6abf9e;
+    --amarelo: #f5c842; --amarelo-soft: #fdf0b0;
+    --bege: #fdf6e3; --bege-escuro: #f0e8d0;
+    --texto: #1a1a1a; --cinza: #666;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bege); color: var(--texto); overflow-x: hidden; }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 18px 40px; display: flex; align-items: center; justify-content: space-between;
+    background: rgba(253,246,227,0.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(11,61,46,0.08); transition: box-shadow 0.3s;
+  }
+  nav.scrolled { box-shadow: 0 4px 24px rgba(11,61,46,0.10); }
+  .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .logo-icon {
+    width: 36px; height: 36px; background: var(--verde); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo-text { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: var(--verde); }
+  .nav-cta {
+    background: var(--verde); color: white; border: none; border-radius: 50px;
+    padding: 10px 24px; font-size: 14px; font-weight: 500; cursor: pointer;
+    text-decoration: none; transition: all 0.2s; display: flex; align-items: center; gap: 6px;
+  }
+  .nav-cta:hover { background: var(--verde-medio); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(11,61,46,0.25); }
+
+  .hero {
+    min-height: 100vh; display: flex; align-items: center; position: relative;
+    padding: 120px 40px 80px; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 70% 40%, rgba(11,122,94,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 40% at 20% 80%, rgba(245,200,66,0.12) 0%, transparent 50%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(11,61,46,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(11,61,46,0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .hero-content { position: relative; max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; width: 100%; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--amarelo-soft); border: 1px solid var(--amarelo); border-radius: 50px;
+    padding: 6px 14px; font-size: 12px; font-weight: 500; color: #7a5c00;
+    margin-bottom: 24px; animation: fadeUp 0.6s ease both;
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif; font-size: clamp(40px, 5vw, 64px);
+    font-weight: 900; line-height: 1.05; color: var(--verde); margin-bottom: 24px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+  .hero-title span { color: var(--verde-medio); position: relative; }
+  .hero-title span::after {
+    content: ''; position: absolute; bottom: 2px; left: 0; right: 0;
+    height: 3px; background: var(--amarelo); border-radius: 2px;
+  }
+  .hero-sub { font-size: 18px; color: var(--cinza); line-height: 1.6; margin-bottom: 40px; font-weight: 300; animation: fadeUp 0.6s 0.2s ease both; }
+  .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; animation: fadeUp 0.6s 0.3s ease both; }
+  .btn-primary {
+    background: var(--verde); color: white; border: none; border-radius: 50px;
+    padding: 16px 32px; font-size: 16px; font-weight: 500; cursor: pointer;
+    text-decoration: none; transition: all 0.25s; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-primary:hover { background: var(--verde-medio); transform: translateY(-2px); box-shadow: 0 8px 28px rgba(11,61,46,0.28); }
+  .btn-secondary {
+    background: transparent; color: var(--verde); border: 2px solid var(--verde); border-radius: 50px;
+    padding: 14px 28px; font-size: 16px; font-weight: 500; cursor: pointer;
+    text-decoration: none; transition: all 0.25s; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-secondary:hover { background: var(--verde); color: white; transform: translateY(-2px); }
+
+  .hero-right { display: flex; justify-content: center; animation: fadeUp 0.6s 0.2s ease both; }
+  .phone-wrap { position: relative; width: 260px; }
+  .phone-glow { position: absolute; inset: -40px; background: radial-gradient(ellipse, rgba(11,122,94,0.15), transparent 70%); border-radius: 50%; }
+  .phone {
+    position: relative; background: var(--verde); border-radius: 40px; padding: 12px;
+    box-shadow: 0 40px 80px rgba(11,61,46,0.3), 0 0 0 1px rgba(255,255,255,0.1);
+  }
+  .phone-screen { background: var(--bege); border-radius: 28px; overflow: hidden; }
+  .phone-header { background: var(--verde); padding: 14px; }
+  .phone-header-text { color: white; font-size: 12px; font-weight: 600; }
+  .phone-header-sub { color: var(--verde-claro); font-size: 9px; letter-spacing: 2px; }
+  .phone-body { padding: 10px; }
+  .phone-badge { background: var(--amarelo); color: var(--verde); font-size: 9px; font-weight: 700; padding: 3px 8px; border-radius: 20px; margin-bottom: 8px; display: inline-block; }
+  .phone-card {
+    background: white; border-radius: 10px; padding: 10px 12px; margin-bottom: 6px;
+    border: 1px solid #e8dfc8; display: flex; align-items: center; justify-content: space-between;
+  }
+  .phone-card-left { display: flex; align-items: center; gap: 8px; }
+  .phone-card-emoji { font-size: 18px; }
+  .phone-card-name { font-size: 11px; font-weight: 600; color: var(--verde); }
+  .phone-card-desc { font-size: 9px; color: #aaa; }
+  .phone-card-price { font-size: 12px; font-weight: 700; color: var(--verde-medio); }
+  .phone-order {
+    background: var(--verde); border-radius: 10px; padding: 10px 12px; margin-top: 8px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .phone-order-label { color: rgba(255,255,255,0.5); font-size: 8px; }
+  .phone-order-text { color: white; font-size: 10px; }
+  .phone-order-total { color: var(--amarelo); font-size: 13px; font-weight: 700; }
+
+  section { padding: 100px 40px; }
+  .section-inner { max-width: 1100px; margin: 0 auto; }
+  .section-label { font-size: 11px; letter-spacing: 3px; font-weight: 500; text-transform: uppercase; margin-bottom: 16px; }
+  .section-title { font-family: 'Playfair Display', serif; font-size: clamp(30px, 4vw, 48px); font-weight: 700; line-height: 1.15; margin-bottom: 20px; }
+  .section-sub { font-size: 17px; line-height: 1.6; max-width: 560px; font-weight: 300; margin-bottom: 56px; }
+
+  .problema { background: var(--verde); }
+  .problema .section-label { color: var(--verde-claro); }
+  .problema .section-title { color: white; }
+  .problema .section-sub { color: rgba(255,255,255,0.6); }
+  .dores { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; }
+  .dor { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 28px; transition: all 0.25s; }
+  .dor:hover { background: rgba(255,255,255,0.08); transform: translateY(-4px); }
+  .dor-icon { font-size: 32px; margin-bottom: 14px; }
+  .dor-title { font-size: 16px; font-weight: 600; color: white; margin-bottom: 8px; }
+  .dor-text { font-size: 14px; color: rgba(255,255,255,0.55); line-height: 1.6; font-weight: 300; }
+
+  .solucao { background: var(--bege); }
+  .solucao .section-label { color: var(--verde-medio); }
+  .solucao .section-title { color: var(--verde); }
+  .solucao .section-sub { color: var(--cinza); }
+  .features { display: grid; grid-template-columns: repeat(2,1fr); gap: 20px; }
+  .feature {
+    background: white; border: 1px solid var(--bege-escuro); border-radius: 20px; padding: 32px;
+    transition: all 0.25s; position: relative; overflow: hidden;
+  }
+  .feature::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--verde), var(--verde-claro)); opacity: 0; transition: opacity 0.25s; }
+  .feature:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(11,61,46,0.10); }
+  .feature:hover::before { opacity: 1; }
+  .feature.destaque { grid-column: span 2; background: var(--verde); border-color: var(--verde); display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+  .feature.destaque::before { display: none; }
+  .feature-icon { width: 48px; height: 48px; background: var(--bege); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 18px; }
+  .feature.destaque .feature-icon { background: rgba(255,255,255,0.12); }
+  .feature-title { font-size: 18px; font-weight: 600; color: var(--verde); margin-bottom: 10px; }
+  .feature.destaque .feature-title { color: white; font-size: 24px; font-family: 'Playfair Display', serif; }
+  .feature-text { font-size: 14px; color: var(--cinza); line-height: 1.7; font-weight: 300; }
+  .feature.destaque .feature-text { color: rgba(255,255,255,0.7); font-size: 16px; }
+  .feature-list { list-style: none; margin-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+  .feature-list li { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: rgba(255,255,255,0.8); font-weight: 300; }
+  .feature-list li::before { content: '✓'; color: var(--amarelo); font-weight: 700; flex-shrink: 0; }
+
+  .para-quem { background: var(--bege-escuro); }
+  .para-quem .section-label { color: var(--verde-medio); }
+  .para-quem .section-title { color: var(--verde); }
+  .para-quem .section-sub { color: var(--cinza); }
+  .segmentos { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+  .segmento { background: white; border-radius: 20px; padding: 32px 24px; text-align: center; border: 1px solid #e8dfc8; transition: all 0.25s; }
+  .segmento:hover { transform: translateY(-6px); box-shadow: 0 16px 48px rgba(11,61,46,0.12); border-color: var(--verde-claro); }
+  .segmento-icon { font-size: 40px; margin-bottom: 14px; }
+  .segmento-title { font-size: 16px; font-weight: 600; color: var(--verde); margin-bottom: 8px; }
+  .segmento-text { font-size: 13px; color: var(--cinza); line-height: 1.5; font-weight: 300; }
+
+  .como { background: var(--bege); }
+  .como .section-label { color: var(--verde-medio); }
+  .como .section-title { color: var(--verde); }
+  .como .section-sub { color: var(--cinza); }
+  .steps { display: grid; grid-template-columns: repeat(4,1fr); gap: 0; position: relative; }
+  .steps::before { content: ''; position: absolute; top: 28px; left: 12%; right: 12%; height: 2px; background: linear-gradient(90deg, var(--verde), var(--verde-claro)); z-index: 0; }
+  .step { text-align: center; padding: 0 20px; position: relative; z-index: 1; }
+  .step-num { width: 56px; height: 56px; background: var(--verde); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: white; margin: 0 auto 20px; border: 4px solid var(--bege); box-shadow: 0 0 0 2px var(--verde); }
+  .step-title { font-size: 15px; font-weight: 600; color: var(--verde); margin-bottom: 8px; }
+  .step-text { font-size: 13px; color: var(--cinza); line-height: 1.6; font-weight: 300; }
+
+  .depoimento { padding: 100px 40px; background: var(--amarelo-soft); border-top: 1px solid var(--amarelo); border-bottom: 1px solid var(--amarelo); }
+  .depoimento-inner { max-width: 700px; margin: 0 auto; text-align: center; }
+  .aspas { font-family: 'Playfair Display', serif; font-size: 80px; color: var(--amarelo); line-height: 0.5; margin-bottom: 24px; display: block; }
+  .depoimento-text { font-family: 'Playfair Display', serif; font-size: clamp(20px, 3vw, 28px); color: var(--verde); line-height: 1.5; font-weight: 400; margin-bottom: 32px; }
+  .depoimento-autor { display: flex; align-items: center; justify-content: center; gap: 14px; }
+  .depoimento-avatar { width: 48px; height: 48px; background: var(--verde); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  .depoimento-nome { font-size: 15px; font-weight: 600; color: var(--verde); }
+  .depoimento-cargo { font-size: 13px; color: var(--cinza); }
+
+  .cta-final { padding: 120px 40px; background: var(--verde); text-align: center; position: relative; overflow: hidden; }
+  .cta-final::before { content: ''; position: absolute; top: -100px; left: 50%; transform: translateX(-50%); width: 600px; height: 600px; background: radial-gradient(circle, rgba(245,200,66,0.10), transparent 60%); border-radius: 50%; pointer-events: none; }
+  .cta-final .section-label { color: var(--verde-claro); }
+  .cta-final .section-title { color: white; max-width: 600px; margin: 0 auto 20px; }
+  .cta-final .section-sub { color: rgba(255,255,255,0.6); max-width: 480px; margin: 0 auto 48px; }
+  .cta-whats {
+    display: inline-flex; align-items: center; gap: 12px; background: var(--amarelo); color: var(--verde);
+    border: none; border-radius: 50px; padding: 18px 40px; font-size: 17px; font-weight: 600;
+    cursor: pointer; text-decoration: none; transition: all 0.25s; box-shadow: 0 8px 32px rgba(245,200,66,0.3);
+  }
+  .cta-whats:hover { background: white; transform: translateY(-3px); box-shadow: 0 16px 48px rgba(245,200,66,0.4); }
+  .cta-note { margin-top: 20px; font-size: 13px; color: rgba(255,255,255,0.4); }
+
+  footer { background: #071f17; padding: 40px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+  .footer-logo { display: flex; align-items: center; gap: 10px; }
+  .footer-logo-text { font-family: 'Playfair Display', serif; font-size: 18px; color: white; }
+  .footer-copy { font-size: 13px; color: rgba(255,255,255,0.3); }
+  .footer-link { color: rgba(255,255,255,0.4); text-decoration: none; font-size: 13px; transition: color 0.2s; }
+  .footer-link:hover { color: var(--amarelo); }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  .reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  @media (max-width: 768px) {
+    nav { padding: 14px 20px; }
+    section { padding: 70px 20px; }
+    .hero { padding: 100px 20px 60px; }
+    .hero-content { grid-template-columns: 1fr; gap: 48px; }
+    .hero-right { display: none; }
+    .dores, .features { grid-template-columns: 1fr; }
+    .feature.destaque { grid-column: span 1; grid-template-columns: 1fr; }
+    .segmentos { grid-template-columns: repeat(2,1fr); }
+    .steps { grid-template-columns: repeat(2,1fr); gap: 40px; }
+    .steps::before { display: none; }
+    footer { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<nav id="navbar">
+  <a href="#" class="logo">
+    <div class="logo-icon">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <path d="M4 5h12M4 9h8M4 13h10" stroke="#f5c842" stroke-width="2" stroke-linecap="round"/>
+        <path d="M15 12l2 2 3-3" stroke="#6abf9e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <span class="logo-text">anotou</span>
+  </a>
+  <a href="https://wa.me/5500000000000?text=Olá! Quero saber mais sobre o Anotou" target="_blank" class="nav-cta">
+    💬 Falar pelo WhatsApp
+  </a>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-left">
+      <div class="hero-badge">✦ Sem papel. Sem esquecimento.</div>
+      <h1 class="hero-title">Pedidos digitais para o seu <span>estabelecimento</span></h1>
+      <p class="hero-sub">Bares, restaurantes, quiosques e food trucks. Digitalize os pedidos, elimine erros e pare de perder faturamento por comanda esquecida.</p>
+      <div class="hero-actions">
+        <a href="https://wa.me/5500000000000?text=Olá! Quero conhecer o Anotou" target="_blank" class="btn-primary">💬 Quero conhecer</a>
+        <a href="#como" class="btn-secondary">Ver como funciona</a>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="phone-wrap">
+        <div class="phone-glow"></div>
+        <div class="phone">
+          <div class="phone-screen">
+            <div class="phone-header">
+              <div class="phone-header-text">🏖️ Barraca do Anderson</div>
+              <div class="phone-header-sub">CARDÁPIO • GUARDA-SOL #7</div>
+            </div>
+            <div class="phone-body">
+              <div class="phone-badge">⭐ Mais pedidos</div>
+              <div class="phone-card">
+                <div class="phone-card-left">
+                  <span class="phone-card-emoji">🍺</span>
+                  <div><div class="phone-card-name">Heineken Long Neck</div><div class="phone-card-desc">Gelada</div></div>
+                </div>
+                <div class="phone-card-price">R$ 15</div>
+              </div>
+              <div class="phone-card">
+                <div class="phone-card-left">
+                  <span class="phone-card-emoji">🍋</span>
+                  <div><div class="phone-card-name">Caipirinha</div><div class="phone-card-desc">Limão · Morango · Maracujá</div></div>
+                </div>
+                <div class="phone-card-price">R$ 30</div>
+              </div>
+              <div class="phone-card">
+                <div class="phone-card-left">
+                  <span class="phone-card-emoji">🐟</span>
+                  <div><div class="phone-card-name">Tilápia Frita</div><div class="phone-card-desc">Meia · Inteira</div></div>
+                </div>
+                <div class="phone-card-price">R$ 80</div>
+              </div>
+              <div class="phone-order">
+                <div><div class="phone-order-label">PEDIDO CONFIRMADO ✓</div><div class="phone-order-text">2x Heineken · 1x Caipirinha</div></div>
+                <div class="phone-order-total">R$ 60</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="problema">
+  <div class="section-inner">
+    <p class="section-label reveal">O problema</p>
+    <h2 class="section-title reveal">Você ainda perde dinheiro<br>todo dia sem perceber</h2>
+    <p class="section-sub reveal">Garçom esqueceu de anotar. Caixa perdeu a comanda. Cliente foi embora sem pagar tudo. Soa familiar?</p>
+    <div class="dores">
+      <div class="dor reveal">
+        <div class="dor-icon">📝</div>
+        <div class="dor-title">Comanda perdida</div>
+        <div class="dor-text">O garçom anotou no papel, o papel sumiu. O cliente consumiu, você não cobrou.</div>
+      </div>
+      <div class="dor reveal">
+        <div class="dor-icon">🗣️</div>
+        <div class="dor-title">Pedido esquecido</div>
+        <div class="dor-text">Garçom anotou mas esqueceu de passar pra cozinha. Cliente esperou, reclamou, não voltou.</div>
+      </div>
+      <div class="dor reveal">
+        <div class="dor-icon">💸</div>
+        <div class="dor-title">Faturamento menor</div>
+        <div class="dor-text">No fim do dia o caixa não bate. Você sabe que vendeu mais, mas não consegue provar.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="solucao">
+  <div class="section-inner">
+    <p class="section-label reveal">A solução</p>
+    <h2 class="section-title reveal">Do pedido ao fechamento,<br>tudo no sistema</h2>
+    <p class="section-sub reveal">Cliente pede pelo celular ou o garçom lança no app. O pedido vai direto pra quem precisa preparar. A caixa fecha com tudo registrado.</p>
+    <div class="features">
+      <div class="feature reveal">
+        <div class="feature-icon">📱</div>
+        <div class="feature-title">Pedido pelo cliente</div>
+        <div class="feature-text">QR Code na mesa. Cliente abre o cardápio, escolhe e confirma. O pedido entra automaticamente sem depender do garçom.</div>
+      </div>
+      <div class="feature reveal">
+        <div class="feature-icon">🧑</div>
+        <div class="feature-title">App do garçom</div>
+        <div class="feature-text">Garçom lança o pedido pelo celular em segundos. Sem papel, sem esquecimento, sem correria até a cozinha.</div>
+      </div>
+      <div class="feature reveal">
+        <div class="feature-icon">📋</div>
+        <div class="feature-title">Despachante organizado</div>
+        <div class="feature-text">Pedidos chegam separados por destino — bar ou cozinha. Despachante confirma e marca quando foi entregue.</div>
+      </div>
+      <div class="feature reveal">
+        <div class="feature-icon">💰</div>
+        <div class="feature-title">Fechamento sem surpresa</div>
+        <div class="feature-text">A caixa vê tudo que foi consumido, aplica desconto se precisar e fecha a conta. Com opção de fiado para clientes fixos.</div>
+      </div>
+      <div class="feature destaque reveal">
+        <div>
+          <div class="feature-icon">📊</div>
+          <div class="feature-title">Você sabe exatamente o que vendeu</div>
+          <div class="feature-text">Painel do dono com faturamento real, descontos concedidos, fiados pendentes e histórico completo. Tudo no celular, em tempo real.</div>
+        </div>
+        <ul class="feature-list">
+          <li>Faturamento com 10% de serviço incluído</li>
+          <li>Descontos registrados e rastreáveis</li>
+          <li>Fiado separado — sabe exatamente quem deve</li>
+          <li>Histórico de todas as comandas fechadas</li>
+          <li>Transferência de mesa com um toque</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="para-quem">
+  <div class="section-inner">
+    <p class="section-label reveal">Para quem é</p>
+    <h2 class="section-title reveal">Funciona onde tem pedido</h2>
+    <p class="section-sub reveal" style="margin-bottom:48px">Do quiosque de praia ao restaurante. Se tem comanda, o Anotou resolve.</p>
+    <div class="segmentos">
+      <div class="segmento reveal"><div class="segmento-icon">🏖️</div><div class="segmento-title">Quiosques de praia</div><div class="segmento-text">QR Code no guarda-sol. Cliente pede sem sair da cadeira.</div></div>
+      <div class="segmento reveal"><div class="segmento-icon">🍺</div><div class="segmento-title">Bares e botequins</div><div class="segmento-text">Comanda digital por mesa. Sem papel, sem perda.</div></div>
+      <div class="segmento reveal"><div class="segmento-icon">🍕</div><div class="segmento-title">Restaurantes</div><div class="segmento-text">Garçom lança, cozinha recebe, caixa fecha. Fluxo completo.</div></div>
+      <div class="segmento reveal"><div class="segmento-icon">🚚</div><div class="segmento-title">Food trucks</div><div class="segmento-text">Cliente pede pelo celular na fila. Sem aglomeração no balcão.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="como" id="como">
+  <div class="section-inner">
+    <p class="section-label reveal">Como funciona</p>
+    <h2 class="section-title reveal">Simples pra todo mundo usar</h2>
+    <p class="section-sub reveal" style="margin-bottom:64px">Sem treinamento longo. Em minutos seu time já está usando.</p>
+    <div class="steps">
+      <div class="step reveal"><div class="step-num">1</div><div class="step-title">Cliente escaneia</div><div class="step-text">QR Code na mesa abre o cardápio no celular. Sem instalar nada.</div></div>
+      <div class="step reveal"><div class="step-num">2</div><div class="step-title">Pedido entra no sistema</div><div class="step-text">Instantaneamente. Despachante vê e separa pra bar ou cozinha.</div></div>
+      <div class="step reveal"><div class="step-num">3</div><div class="step-title">Preparo e entrega</div><div class="step-text">Despachante marca quando entregou. Tudo rastreado.</div></div>
+      <div class="step reveal"><div class="step-num">4</div><div class="step-title">Caixa fecha a conta</div><div class="step-text">Com tudo registrado. Desconto, fiado, serviço. Fechamento em segundos.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="depoimento">
+  <div class="depoimento-inner">
+    <span class="aspas">"</span>
+    <p class="depoimento-text reveal">Antes eu sempre cobrava menos do que vendia. Agora tudo fica registrado e o caixa bate certinho no final do dia.</p>
+    <div class="depoimento-autor reveal">
+      <div class="depoimento-avatar">🏖️</div>
+      <div>
+        <div class="depoimento-nome">Anderson</div>
+        <div class="depoimento-cargo">Barraca do Anderson — Pauba, SP</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-final">
+  <div class="section-inner">
+    <p class="section-label reveal">Pronto pra começar?</p>
+    <h2 class="section-title reveal">Pare de perder dinheiro<br>a partir de hoje</h2>
+    <p class="section-sub reveal">Sem contrato longo. Sem instalação complicada. Conversa com a gente e veja o sistema funcionando.</p>
+    <a href="https://wa.me/5500000000000?text=Olá! Quero conhecer o Anotou para meu estabelecimento" target="_blank" class="cta-whats reveal">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347"/></svg>
+      Falar pelo WhatsApp agora
+    </a>
+    <p class="cta-note reveal">Respondemos em minutos durante o horário comercial</p>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">
+    <div class="logo-icon" style="width:28px;height:28px;border-radius:8px">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M4 5h12M4 9h8M4 13h10" stroke="#f5c842" stroke-width="2" stroke-linecap="round"/></svg>
+    </div>
+    <span class="footer-logo-text">anotou</span>
+  </div>
+  <span class="footer-copy">© 2026 Anotou. Todos os direitos reservados.</span>
+  <a href="https://wa.me/5500000000000" target="_blank" class="footer-link">Contato via WhatsApp</a>
+</footer>
+
+<script>
+  document.getElementById('navbar').addEventListener('scroll', () => {}, {passive:true})
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20)
+  }, {passive:true})
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80)
+        observer.unobserve(entry.target)
+      }
+    })
+  }, { threshold: 0.12 })
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el))
+</script>
+</body>
+</html>

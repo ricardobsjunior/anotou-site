@@ -1,0 +1,9 @@
+{
+  "name": "anotou-site",
+  "version": "1.0.0",
+  "description": "Landing page do Anotou",
+  "private": true,
+  "dependencies": {
+    "serve": "^14.0.0"
+  }
+}
